@@ -425,9 +425,10 @@ Trigger: **Build periodically** → `00 23 * * 1-5`
 
 ## Staging Directory Cleanup
 
-`Remove-PostgreSQLTempBackup.cmd` is the recommended way to trigger cleanup.
-It verifies PowerShell availability, checks privileges, logs to `cleanup.log`
-next to the script, and calls the PS script.
+`Remove-PostgreSQLTempBackup.cmd` is a thin CMD wrapper around
+`Remove-PostgreSQLTempBackup.ps1`, convenient for use as a Backup Exec post-job command.
+It accepts an optional second argument for a non-default `config.json` path
+and exits with the PowerShell script's exit code.
 
 ### Backup Exec post-job command (Success condition) — recommended
 
