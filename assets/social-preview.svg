@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="stitle sdesc">
+  <title id="stitle">PostgreSQL Backup with Veritas Backup Exec</title>
+  <desc id="sdesc">PowerShell pipeline: pg_basebackup to staging, then Backup Exec archival. Auto-detects pg versions, DPAPI credentials, SMTP alerts.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e1014"/>
+      <stop offset="100%" stop-color="#1c1400"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="52"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <ellipse cx="220"  cy="180" rx="420" ry="280" fill="#f59e0b" fill-opacity="0.20" filter="url(#blur)"/>
+  <ellipse cx="1060" cy="460" rx="420" ry="280" fill="#8b5cf6" fill-opacity="0.18" filter="url(#blur)"/>
+  <ellipse cx="680"  cy="80"  rx="320" ry="200" fill="#4169e1" fill-opacity="0.12" filter="url(#blur)"/>
+  <!-- Subtle horizontal accent line — amber -->
+  <line x1="40" y1="420" x2="1240" y2="420" stroke="#f59e0b" stroke-opacity="0.12" stroke-width="1"/>
+  <!-- Arial first, Apple Symbols fallback for → -->
+  <g font-family="Arial, Apple Symbols, sans-serif" text-anchor="middle">
+    <!-- Category badge with amber accent border -->
+    <rect x="468" y="105" width="344" height="40" rx="20" fill="#120e00" fill-opacity="0.62" stroke="#f59e0b" stroke-opacity="0.55"/>
+    <text x="640" y="131" fill="#e8c96a" font-size="18" font-weight="700">PostgreSQL → Backup Exec</text>
+    <!-- Title -->
+    <text x="640" y="248" fill="#fff8f0" font-size="78" font-weight="800">Backup Exec</text>
+    <text x="640" y="326" fill="#fff8f0" font-size="60" font-weight="700">PostgreSQL Pipeline</text>
+    <!-- Tagline -->
+    <text x="640" y="390" fill="#c8b880" font-size="26">Two-stage backup: pg_basebackup then Backup Exec archival.</text>
+    <!-- Feature pills — group centred at x=640 (total ~616 px) -->
+    <rect x="332" y="454" width="214" height="44" rx="22" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="439"  y="482" fill="#fff8f0" font-size="17" font-weight="700">Auto pg version</text>
+    <rect x="566" y="454" width="154" height="44" rx="22" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="643"  y="482" fill="#fff8f0" font-size="17" font-weight="700">DPAPI secrets</text>
+    <rect x="740" y="454" width="136" height="44" rx="22" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="808"  y="482" fill="#fff8f0" font-size="17" font-weight="700">SMTP alerts</text>
+    <!-- Repo reference -->
+    <text x="640" y="576" fill="#c8b880" font-size="16" fill-opacity="0.55">github.com/artur-bortsov/backup-exec-postgresql-backup</text>
+  </g>
+</svg>

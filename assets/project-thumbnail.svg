@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="btitle bdesc">
+  <title id="btitle">PostgreSQL Backup with Veritas Backup Exec</title>
+  <desc id="bdesc">PowerShell pipeline: pg_basebackup to a shared staging directory, then Veritas Backup Exec archival to long-term storage.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e1014"/>
+      <stop offset="100%" stop-color="#1c1400"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="500" fill="url(#bg)"/>
+  <!-- Amber glow upper-left, PostgreSQL blue upper-right, purple lower-right -->
+  <ellipse cx="150" cy="100" rx="260" ry="160" fill="#f59e0b" fill-opacity="0.22" filter="url(#blur)"/>
+  <ellipse cx="980" cy="42"  rx="190" ry="120" fill="#4169e1" fill-opacity="0.18" filter="url(#blur)"/>
+  <ellipse cx="1022" cy="440" rx="260" ry="170" fill="#8b5cf6" fill-opacity="0.16" filter="url(#blur)"/>
+  <!-- Diagonal decorative lines -->
+  <g opacity="0.09" stroke="#ffffff" stroke-width="1">
+    <line x1="640"  y1="48" x2="534" y2="458"/>
+    <line x1="694"  y1="48" x2="588" y2="458"/>
+    <line x1="748"  y1="48" x2="642" y2="458"/>
+    <line x1="802"  y1="48" x2="696" y2="458"/>
+    <line x1="856"  y1="48" x2="750" y2="458"/>
+    <line x1="910"  y1="48" x2="804" y2="458"/>
+    <line x1="964"  y1="48" x2="858" y2="458"/>
+    <line x1="1018" y1="48" x2="912" y2="458"/>
+    <line x1="1072" y1="48" x2="966" y2="458"/>
+    <line x1="1126" y1="48" x2="1020" y2="458"/>
+  </g>
+  <!-- Horizontal grid lines -->
+  <g opacity="0.07" stroke="#ffffff" stroke-width="1">
+    <line x1="600" y1="90"  x2="1150" y2="90"/>
+    <line x1="600" y1="136" x2="1150" y2="136"/>
+    <line x1="600" y1="182" x2="1150" y2="182"/>
+    <line x1="600" y1="228" x2="1150" y2="228"/>
+    <line x1="600" y1="274" x2="1150" y2="274"/>
+    <line x1="600" y1="320" x2="1150" y2="320"/>
+    <line x1="600" y1="366" x2="1150" y2="366"/>
+    <line x1="600" y1="412" x2="1150" y2="412"/>
+    <line x1="600" y1="458" x2="1150" y2="458"/>
+  </g>
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <!-- Category badge with amber border -->
+    <rect x="72" y="52" width="274" height="36" rx="18" fill="#120e00" fill-opacity="0.62" stroke="#f59e0b" stroke-opacity="0.55"/>
+    <text x="209" y="76" text-anchor="middle" fill="#e8c96a" font-size="17" font-weight="700">PostgreSQL + Backup Exec</text>
+    <!-- Title -->
+    <text x="72" y="158" fill="#fff8f0" font-size="68" font-weight="800">PostgreSQL</text>
+    <text x="72" y="228" fill="#fff8f0" font-size="52" font-weight="800">Backup</text>
+    <text x="72" y="288" fill="#fff8f0" font-size="52" font-weight="800">Pipeline</text>
+    <!-- Accent underline — amber -->
+    <rect x="72" y="306" width="156" height="7" rx="3" fill="#f59e0b"/>
+    <!-- Description -->
+    <text x="72" y="350" fill="#fff8f0" font-size="21" font-weight="600">pg_basebackup to staging, then</text>
+    <text x="72" y="376" fill="#fff8f0" font-size="21" font-weight="600">Backup Exec archival.</text>
+    <text x="72" y="410" fill="#c8b880" font-size="15">PowerShell · WinRM · BEMCLI · DPAPI credentials</text>
+    <!-- Feature badges -->
+    <rect x="72"  y="446" width="172" height="34" rx="16" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.28"/>
+    <text x="158" y="468" text-anchor="middle" fill="#fff8f0" font-size="14" font-weight="700">Auto pg version</text>
+    <rect x="258" y="446" width="142" height="34" rx="16" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.28"/>
+    <text x="329" y="468" text-anchor="middle" fill="#fff8f0" font-size="14" font-weight="700">DPAPI secrets</text>
+    <rect x="414" y="446" width="118" height="34" rx="16" fill="#120e00" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.28"/>
+    <text x="473" y="468" text-anchor="middle" fill="#fff8f0" font-size="14" font-weight="700">SMTP alerts</text>
+    <!-- Right "How it works" panel — symmetric 36 px margins -->
+    <rect x="610" y="72" width="540" height="392" rx="28" fill="#0a0800" fill-opacity="0.86" stroke="#7a5c1a" stroke-opacity="0.48"/>
+    <text x="646" y="118" fill="#fff8f0" font-size="24" font-weight="700">How it works</text>
+    <text x="646" y="145" fill="#c8b880" font-size="15">Orchestrates pg_basebackup across multiple instances,</text>
+    <text x="646" y="163" fill="#c8b880" font-size="15">then triggers Backup Exec to archive to long-term storage.</text>
+    <!-- Card 1: pg_basebackup (PostgreSQL blue) -->
+    <g>
+      <rect x="646" y="186" width="132" height="128" rx="20" fill="#101830" fill-opacity="0.92" stroke="#4169e1" stroke-opacity="0.74" stroke-width="2"/>
+      <rect x="662" y="200" width="100" height="7" rx="3" fill="#4169e1"/>
+      <circle cx="682" cy="217" r="9" fill="#4169e1" fill-opacity="0.18" stroke="#4169e1"/>
+      <text x="712" y="252" text-anchor="middle" fill="#fff8f0" font-size="16" font-weight="700">pg_basebackup</text>
+      <text x="712" y="281" text-anchor="middle" fill="#c8c8e8" font-size="14">per port</text>
+      <text x="712" y="299" text-anchor="middle" fill="#c8c8e8" font-size="14">auto-detected</text>
+    </g>
+    <!-- Card 2: Staging Share (amber) -->
+    <g>
+      <rect x="814" y="186" width="132" height="128" rx="20" fill="#1a1000" fill-opacity="0.92" stroke="#f59e0b" stroke-opacity="0.74" stroke-width="2"/>
+      <rect x="830" y="200" width="100" height="7" rx="3" fill="#f59e0b"/>
+      <circle cx="850" cy="217" r="9" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b"/>
+      <text x="880" y="252" text-anchor="middle" fill="#fff8f0" font-size="19" font-weight="700">Staging</text>
+      <text x="880" y="281" text-anchor="middle" fill="#c8b880" font-size="14">UNC share</text>
+      <text x="880" y="299" text-anchor="middle" fill="#c8b880" font-size="14">per port</text>
+    </g>
+    <!-- Card 3: Backup Exec (purple) -->
+    <g>
+      <rect x="982" y="186" width="132" height="128" rx="20" fill="#120a1e" fill-opacity="0.92" stroke="#8b5cf6" stroke-opacity="0.74" stroke-width="2"/>
+      <rect x="998" y="200" width="100" height="7" rx="3" fill="#8b5cf6"/>
+      <circle cx="1018" cy="217" r="9" fill="#8b5cf6" fill-opacity="0.18" stroke="#8b5cf6"/>
+      <text x="1048" y="252" text-anchor="middle" fill="#fff8f0" font-size="19" font-weight="700">Backup Exec</text>
+      <text x="1048" y="281" text-anchor="middle" fill="#c8b8f0" font-size="14">BEMCLI job</text>
+      <text x="1048" y="299" text-anchor="middle" fill="#c8b8f0" font-size="14">archival</text>
+    </g>
+    <!-- Arrows: pg_basebackup → Staging (amber), Staging → Backup Exec (purple) -->
+    <g fill="none" stroke-linecap="round" stroke-width="5">
+      <line x1="778" y1="250" x2="804" y2="250" stroke="#4169e1"/>
+      <polygon points="804,250 791,242 791,258" fill="#4169e1" stroke="none"/>
+      <line x1="946" y1="250" x2="972" y2="250" stroke="#f59e0b"/>
+      <polygon points="972,250 959,242 959,258" fill="#f59e0b" stroke="none"/>
+    </g>
+    <!-- Panel bottom text -->
+    <text x="646" y="354" fill="#c8b880" font-size="15">Cleanup: staging data removed after successful archival</text>
+    <text x="646" y="372" fill="#c8b880" font-size="15">via Backup Exec post-job command.</text>
+    <!-- Info row -->
+    <text x="646" y="444" fill="#c8b880" font-size="13" fill-opacity="0.7">PowerShell 5.1  ·  WinRM  ·  BEMCLI  ·  GPL-3.0</text>
+  </g>
+</svg>

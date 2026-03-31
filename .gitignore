@@ -1,0 +1,36 @@
+# Credential files (both XML and JSON formats)
+*.xml
+*.json
+Credentials/
+
+# Keep the template and config in source control
+!credentials.example.json
+!config.json
+
+# Log files
+*.log
+Logs/
+cleanup.log
+
+# Per-environment configuration (keep config.json as the template in source control;
+# copy it to a local override and point ConfigPath to the override when running)
+# If you track the template directly as config.json, remove the line below.
+# config.json
+
+# Access / configuration files with credentials
+JenkinsAPI.txt
+mail.txt
+
+# Windows thumbnails / OS metadata
+Thumbs.db
+desktop.ini
+
+# PowerShell session files
+*.pssc
+
+# macOS metadata
+.DS_Store
+desktop.ini
+
+# Assets — committed (SVG and PNG thumbnails)
+!assets/

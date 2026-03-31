@@ -1,0 +1,30 @@
+{
+  "_comment": "Shared configuration for all PostgreSQL backup jobs. Per-server parameters (ServerToBackup, InstancePorts) are passed as script arguments. BEJobName is auto-derived as [ServerToBackup]-Full. pg_basebackup version is auto-detected on PostgreSQLBackupServer.",
+
+  "ShareToBackup": "\\\\STAGING-SERVER\\Temp\\PSQLBackup\\",
+
+  "PostgreSQLBackupUser": "psql-backup-user",
+
+  "PostgreSQLBackupServer": "BACKUP-RUNNER-SERVER",
+
+  "BackupExecManagementServer": "BE-MANAGEMENT-SERVER",
+
+  "CredentialFile": "credentials.json",
+
+  "RemoteSessionConfigName": "BackupSvcSession",
+
+  "MaxBEJobDurationHours": 48,
+
+  "LogPath": "C:\\Logs\\PSQLBackup\\backup.log",
+
+  "Notification": {
+    "Enabled": true,
+    "SMTPServer": "smtp.example.com",
+    "SMTPPort": 587,
+    "UseSSL": true,
+    "From": "backup-sender@example.com",
+    "MailTo": [
+      "admin@example.com"
+    ]
+  }
+}
