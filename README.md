@@ -24,38 +24,42 @@ Per-server parameters (`-ServerToBackup`, `-InstancePorts`) are passed at invoca
 
 ## Architecture
 
-Stage 1 and Stage 2 run **sequentially**: Stage 2 starts only after
-all `pg_basebackup` processes in Stage 1 complete successfully.
-
 ```
  Orchestration machine (Jenkins / Windows Task Scheduler)
  ┌──────────────────────────────────────────────────────────────┐
- │  Invoke-PostgreSQLBackup.ps1 -ServerToBackup <hostname>       │
+ │  Invoke-PostgreSQLBackup.ps1  -ServerToBackup <hostname>     │
  │     -InstancePorts 5432,5532,...                             │
  │  Reads: config.json  ·  Notifies: SMTP on failure            │
- └─────────────┬─────────────────────────────────┬───────────┘
-              │                               │
-  ① Stage 1  │ Invoke-Command (WinRM)         │ ② Stage 2  Invoke-Command (WinRM)
-              │ -ConfigurationName             │ -ConfigurationName
-              │ <RemoteSessionConfigName>       │ <RemoteSessionConfigName>
-              ▼                               ▼
- ┌─────────────────────────┐  ┌──────────────────────────────┐
- │  PostgreSQL Backup Runner  │  │  Backup Exec Management Server  │
- │  pg_basebackup (per port)  │  │  BEMCLI: Get-BEJob             │
- │  (auto-detected version)   │  │          Start-BEJob           │
- └────────────┬────────────┘  └──────────────┬───────────────┘
-              │ writes                        │ reads + archives
-              └───────────────┬───────────────┘
-                              ▼
-      ┌───────────────────────────────────────┐
-      │  Shared Staging Directory              │
-      │  \\STAGING-SERVER\Share\SERVER\PORT\   │
-      └──────────────────────┬─────────────────┘
-                             │
-           BE post-job command (Success condition)
-                             ▼
-      Remove-PostgreSQLTempBackup.cmd SERVER-NAME
-      (stored on the backup runner, called by Backup Exec)
+ └──────────────────────────┬───────────────────────────────────┘
+                            │
+                            │  Stage 1 — Invoke-Command (WinRM)
+                            │  -ConfigurationName <RemoteSessionConfigName>
+                            ▼
+ ┌──────────────────────────────────────────────────────────────┐
+ │  PostgreSQL Backup Runner                                    │
+ │  pg_basebackup.exe  (auto-detected: highest installed ver.)  │
+ │  one run per port in -InstancePorts                          │
+ └──────────────────────────┬───────────────────────────────────┘
+                            │ writes
+                            ▼
+ ┌──────────────────────────────────────────────────────────────┐
+ │  Shared Staging Directory                                    │
+ │  \\STAGING-SERVER\Share\<SERVER>\<PORT>\                     │
+ └──────────────────────────┬───────────────────────────────────┘
+                            │
+                            │  Stage 2 — Invoke-Command (WinRM)  ← after Stage 1
+                            │  -ConfigurationName <RemoteSessionConfigName>
+                            ▼  reads + archives
+ ┌──────────────────────────────────────────────────────────────┐
+ │  Backup Exec Management Server                               │
+ │  BEMCLI: Start-BEJob <SERVER>-Full  →  polls until complete  │
+ └──────────────────────────┬───────────────────────────────────┘
+                            │
+                            │  BE post-job command — Success condition
+                            │  runs locally on the Backup Exec management server
+                            ▼
+         Remove-PostgreSQLTempBackup.cmd SERVER-NAME
+         → deletes \\STAGING-SERVER\Share\<SERVER>\
 ```
 
 ---
@@ -251,9 +255,13 @@ Fill in the `Notification` section of `config.json`:
 Edit `config.json` with values for your environment. See the
 [Configuration Reference](#configuration-reference) below.
 
-### Step 7 – Deploy cleanup scripts to the backup runner
+### Step 7 – Deploy cleanup scripts to the Backup Exec management server
 
-Copy to the backup runner's scripts directory (e.g. `\\RUNNER\C$\Scripts\`):
+Backup Exec runs post-job commands **locally on the Backup Exec media server**.
+Use a local path on that server — do not use admin shares (`\\\\SERVER\\C$\\...`).
+
+Copy the following files to a local directory on the **Backup Exec management server**,
+for example `C:\Scripts\backup-exec-postgresql-backup\`:
 - `Remove-PostgreSQLTempBackup.cmd`
 - `Remove-PostgreSQLTempBackup.ps1`
 - `config.json`
@@ -340,16 +348,20 @@ next to the script, and calls the PS script.
 
 ### Backup Exec post-job command (Success condition) — recommended
 
+> **Note:** Backup Exec post-job commands execute **locally on the Backup Exec media
+> server**. Always specify a local path — admin shares (`\\\\SERVER\\C$\\...`) are not
+> necessary and are often restricted by policy.
+
 In the Backup Exec console, open the job → **Schedule** → **Advanced** → **Run command after job**:
 - **Condition**: Success
-- **Command**:
+- **Command** (local path on the Backup Exec server):
   ```
-  \\BACKUP-RUNNER\C$\Scripts\Remove-PostgreSQLTempBackup.cmd PSQL-TARGET-SERVER
+  C:\Scripts\backup-exec-postgresql-backup\Remove-PostgreSQLTempBackup.cmd PSQL-TARGET-SERVER
   ```
 
-To use a non-default `config.json` location pass it as a second argument:
+To use a non-default `config.json` location, pass it as a second argument:
 ```
-\\BACKUP-RUNNER\C$\Scripts\Remove-PostgreSQLTempBackup.cmd PSQL-TARGET-SERVER "D:\Configs\psql.json"
+C:\Scripts\backup-exec-postgresql-backup\Remove-PostgreSQLTempBackup.cmd PSQL-TARGET-SERVER "D:\Configs\config.json"
 ```
 
 ### Manual or scheduled run
