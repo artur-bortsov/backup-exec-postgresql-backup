@@ -146,14 +146,41 @@ PSQL-TARGET-SERVER:*:replication:psql-backup-user:YourPassword
 Leave `PostgreSQLBackupUser` empty in `config.json` to use PostgreSQL **trust
 authentication** (no password required, but requires appropriate `pg_hba.conf` setup).
 
-**PostgreSQL server (`ServerToBackup`) setup:**
+**PostgreSQL server (`ServerToBackup`) — authentication setup:**
+
+**Option A — password authentication (recommended):**
 
 ```sql
 CREATE ROLE psql-backup-user REPLICATION LOGIN PASSWORD 'YourPassword';
--- pg_hba.conf:
--- host  replication  psql-backup-user  BACKUP-RUNNER-IP/32  scram-sha-256
 ```
-Apply: `SELECT pg_reload_conf();`
+
+`pg_hba.conf`:
+```
+host  replication  psql-backup-user  BACKUP-RUNNER-IP/32  scram-sha-256
+```
+
+Store the password in `pgpass.conf` on the backup runner (see above).
+
+**Option B — trust authentication (no password):**
+
+Suitable when the backup runner IP is tightly controlled and you prefer not to
+manage `pgpass.conf` passwords.
+
+```sql
+-- Option B-1: named role (leave PostgreSQLBackupUser set in config.json)
+CREATE ROLE psql-backup-user REPLICATION LOGIN;
+-- pg_hba.conf:
+-- host  replication  psql-backup-user  BACKUP-RUNNER-IP/32  trust
+
+-- Option B-2: OS user (leave PostgreSQLBackupUser EMPTY in config.json)
+-- pg_hba.conf — grants replication from the backup runner to any user:
+-- host  replication  all  BACKUP-RUNNER-IP/32  trust
+```
+
+With Option B-2, `pg_basebackup` connects using the Windows username of the
+RunAs service account — no `-U` flag is passed, no `pgpass.conf` is needed.
+
+Apply changes: `SELECT pg_reload_conf();`
 
 ### Step 3 – Pre-register PSSessionConfiguration on remote servers
 
@@ -243,6 +270,32 @@ Generate an encrypted password:
 - Use either `Password` or `EncryptedPassword`, not both; `EncryptedPassword` takes priority.
 - Leave `CredentialFile` empty in `config.json` to skip the file entirely and run as the
   current Windows identity (no SMTP authentication either).
+
+### Running without a credentials file — Windows identity mode
+
+The cleanest deployment in an Active Directory environment is to skip `credentials.json`
+entirely and rely on a properly configured service account.
+
+**Requirements:**
+
+- The PSSessionConfiguration is **pre-registered once** on both remote servers (Step 3)
+  under a service account that has write + delete access to the staging share.
+- The scheduled task or Jenkins agent runs as any account with WinRM access to the remote
+  servers (not necessarily the same service account).
+- `CredentialFile` is empty in `config.json` — auto-registration is skipped, but the
+  pre-registered `RemoteSessionConfigName` is still used for the WinRM sessions.
+
+```json
+{
+  "CredentialFile": "",
+  "RemoteSessionConfigName": "BackupSvcSession"
+}
+```
+
+No credential storage on the orchestration machine. WinRM sessions run under the
+pre-registered service account (resolves the double-hop share access issue).
+For SMTP notifications add an SMTP-only `credentials.json` if your relay requires
+authentication; otherwise use an anonymous relay.
 
 ### Step 5 – (Optional) Configure SMTP notification
 
@@ -372,6 +425,31 @@ C:\Scripts\backup-exec-postgresql-backup\Remove-PostgreSQLTempBackup.cmd PSQL-TA
 # Or via the CMD wrapper:
 .\Remove-PostgreSQLTempBackup.cmd PSQL-TARGET-SERVER
 ```
+
+### Alternative: run on the staging server via a Backup Exec Agent
+
+If the **staging server** has the
+[Backup Exec Agent for Windows](https://www.veritas.com/support/en_US/article.100015368)
+installed, you can run the post-job command directly on that server rather than on the
+BE media server.
+
+In the Backup Exec post-job command settings, change the run location from
+**"On this media server"** to **"On each server backed up"**.
+Backup Exec then delivers the command to each backed-up server's agent and executes
+it locally with a local path on that server.
+
+1. Deploy the cleanup scripts to a local directory on the **staging server**,
+   e.g. `C:\Scripts\backup-exec-postgresql-backup\`.
+2. Set the post-job command to:
+   ```
+   C:\Scripts\backup-exec-postgresql-backup\Remove-PostgreSQLTempBackup.cmd SERVER-NAME
+   ```
+3. In the job's Pre/Post Commands dialog, select **"On each server backed up"**.
+
+This approach is useful when:
+- The staging server's service account has direct local or NAS delete access.
+- You want to keep all cleanup logic self-contained on the data server.
+- A BE agent is already installed there for other reasons.
 
 ---
 
