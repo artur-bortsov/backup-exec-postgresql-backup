@@ -182,6 +182,25 @@ RunAs service account — no `-U` flag is passed, no `pgpass.conf` is needed.
 
 Apply changes: `SELECT pg_reload_conf();`
 
+### How credentials are handled — design overview
+
+> The script is designed to run **without a credential file**.
+> All Windows authentication is delegated to the service account configured
+> in Windows Task Scheduler or Jenkins. The only exception is PostgreSQL
+> database access, which uses a dedicated PostgreSQL role.
+
+| Layer | How access is granted |
+|---|---|
+| **Windows share write** | The RunAs service account of the PSSessionConfiguration on the backup runner writes to the staging share directly — no extra Windows password in the script. |
+| **WinRM connections** | Established as the account running the scheduled task / Jenkins agent (the orchestration user). |
+| **Backup Exec job** | BE runs the job under the credentials **configured on the BE server itself** (BE job security settings or BE service account). The script only triggers the job — it passes no BE credentials. |
+| **PostgreSQL database** | `pg_basebackup` uses the PostgreSQL role set in `PostgreSQLBackupUser`, authenticated either by `pgpass.conf` on the backup runner (for password auth) or by `pg_hba.conf` trust rules — no Windows credential involved. |
+
+`CredentialFile` in `config.json` should be **empty** for most deployments.
+It is only needed if your SMTP relay requires authentication (see Step 4).
+
+---
+
 ### Step 3 – Pre-register PSSessionConfiguration on remote servers
 
 The session configuration allows commands to run under a dedicated service account
@@ -203,7 +222,19 @@ Set `RemoteSessionConfigName` in `config.json` to the name used above (e.g. `"Ba
 > user. This requires the calling user to have direct access to the staging share
 > (no double-hop issue, or delegation configured).
 
-### Step 4 – Create the credentials file
+> **For most deployments this is all the authentication setup you need.**
+> Set `"CredentialFile": ""` in `config.json` and continue to Step 5.
+> Step 4 below is only required if your SMTP relay needs a login.
+
+### Step 4 (Optional) – Credentials file for SMTP authentication
+
+Create `credentials.json` only if your **SMTP relay requires a login** and you
+cannot use an anonymous relay.  For all other purposes (Windows share access, WinRM,
+Backup Exec) the script uses Windows authentication via the pre-registered
+PSSessionConfiguration — no credential file is needed.
+
+> **Skip this step** if your SMTP relay accepts anonymous connections or you are
+> disabling email notifications.
 
 Copy `credentials.example.json` to **`credentials.json`** in the **same directory as
 `Invoke-PostgreSQLBackup.ps1`**. The file is excluded from source control by `.gitignore`.
@@ -212,8 +243,8 @@ Copy `credentials.example.json` to **`credentials.json`** in the **same director
 backup-exec-postgresql-backup/
 ├── Invoke-PostgreSQLBackup.ps1
 ├── config.json
-├── credentials.json          ← create this from credentials.example.json
-├── credentials.example.json  ← committed template, do not put real passwords here
+├── credentials.json          ← create only if SMTP auth is needed
+├── credentials.example.json  ← committed template, never put real passwords here
 ...
 ```
 
@@ -264,26 +295,17 @@ Generate an encrypted password:
 ```
 
 **Field notes:**
-- `ServiceAccount` — leave `Username` empty if the PSSessionConfiguration is already
-  pre-registered (no auto-registration needed); the WinRM connection uses the current identity.
-- `SMTP` — leave `Username` empty for an anonymous SMTP relay.
+- `ServiceAccount` — only used if you want the script to **auto-register** the
+  PSSessionConfiguration at runtime.  Leave `Username` empty (or omit the whole
+  `CredentialFile`) when the session configuration is already pre-registered (Step 3).
+- `SMTP` — the only field that most deployments will actually fill in.
+  Leave `Username` empty for an anonymous relay.
 - Use either `Password` or `EncryptedPassword`, not both; `EncryptedPassword` takes priority.
-- Leave `CredentialFile` empty in `config.json` to skip the file entirely and run as the
-  current Windows identity (no SMTP authentication either).
+- Leave `CredentialFile` empty in `config.json` to skip the file entirely.
+  The script then uses the current Windows identity for all connections and
+  sends notifications without SMTP authentication.
 
-### Running without a credentials file — Windows identity mode
-
-The cleanest deployment in an Active Directory environment is to skip `credentials.json`
-entirely and rely on a properly configured service account.
-
-**Requirements:**
-
-- The PSSessionConfiguration is **pre-registered once** on both remote servers (Step 3)
-  under a service account that has write + delete access to the staging share.
-- The scheduled task or Jenkins agent runs as any account with WinRM access to the remote
-  servers (not necessarily the same service account).
-- `CredentialFile` is empty in `config.json` — auto-registration is skipped, but the
-  pre-registered `RemoteSessionConfigName` is still used for the WinRM sessions.
+### Recommended config.json for credential-free operation
 
 ```json
 {
@@ -292,10 +314,18 @@ entirely and rely on a properly configured service account.
 }
 ```
 
-No credential storage on the orchestration machine. WinRM sessions run under the
-pre-registered service account (resolves the double-hop share access issue).
-For SMTP notifications add an SMTP-only `credentials.json` if your relay requires
-authentication; otherwise use an anonymous relay.
+**What this does:**
+
+- No credential file is read — the script uses the calling Windows identity.
+- WinRM sessions on both remote servers use the **pre-registered**
+  `BackupSvcSession` PSSessionConfiguration (see Step 3), which runs under the
+  service account that has write + delete access to the staging share.
+- The Backup Exec job is triggered via WinRM and runs under the credentials
+  **configured in Backup Exec** — the script passes no BE passwords.
+- PostgreSQL authentication is handled separately by `pgpass.conf` or
+  `pg_hba.conf` trust rules on the backup runner (see Step 2b).
+- If your SMTP relay requires a login, add an SMTP-only `credentials.json`
+  with only the `SMTP` key filled in (leave `ServiceAccount.Username` empty).
 
 ### Step 5 – (Optional) Configure SMTP notification
 
